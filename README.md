@@ -91,6 +91,7 @@ For production deployment, configure the environment variables in the respective
 
 ## Future Improvements
 
+- Adding Chrome Extension so can add job applications directly from other websites
 - Advanced application filtering and sorting.
 - Email notifications for upcoming interviews and application deadlines.
 - Enhanced analytics and recruitment insights.

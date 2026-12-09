@@ -41,6 +41,17 @@ export async function login(
   return handleResponse(response);
 }
 
+export async function demoLogin(): Promise<AuthResponse> {
+  const response = await fetch(`${API_URL}/auth/demo`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+  });
+
+  return handleResponse(response);
+}
+
 export async function signup(
   firstName: string,
   lastName: string,

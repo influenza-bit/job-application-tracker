@@ -109,6 +109,72 @@ export async function login(req, res, next) {
   }
 }
 
+export async function demoLogin(req, res, next) {
+  try {
+    const email = process.env.DEMO_EMAIL;
+    const password = process.env.DEMO_PASSWORD;
+
+    if (!email || !password) {
+      return res.status(503).json({
+        error: 'Demo account is currently unavailable',
+      });
+    }
+
+    const snapshot = await db
+      .collection('users')
+      .where('email', '==', email)
+      .limit(1)
+      .get();
+
+    if (snapshot.empty) {
+      return res.status(404).json({
+        error: 'Demo account not found',
+      });
+    }
+
+    const userDoc = snapshot.docs[0];
+    const user = userDoc.data();
+
+    const passwordMatches = await bcrypt.compare(
+      password,
+      user.password
+    );
+
+    if (!passwordMatches) {
+      return res.status(500).json({
+        error: 'Demo account configuration error',
+      });
+    }
+
+    const token = jwt.sign(
+      {
+        uid: userDoc.id,
+        email,
+        isDemo: true,
+      },
+      JWT_SECRET,
+      {
+        algorithm: 'HS256',
+        expiresIn: '1h',
+      }
+    );
+
+    return res.status(200).json({
+      token,
+      user: {
+        id: userDoc.id,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        email: user.email,
+        createdAt: user.createdAt,
+        isDemo: true,
+      },
+    });
+  } catch (err) {
+    return next(err);
+  }
+}
+
 export async function logout(req, res, next) {
   const authHeader = req.headers.authorization;
   if (!authHeader || !authHeader.startsWith('Bearer ')) {

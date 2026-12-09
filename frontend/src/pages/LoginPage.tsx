@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Button } from "../components/Button";
 import { Link, useNavigate } from "react-router-dom";
-import { login } from "../api/auth";
+import { login, demoLogin } from "../api/auth";
 
 export default function Login() {
   const navigate = useNavigate();
@@ -35,6 +35,28 @@ const handleSubmit = async (
       err instanceof Error
         ? err.message
         : "Unable to log in. Please try again."
+    );
+  } finally {
+    setLoading(false);
+  }
+};
+
+const handleDemoLogin = async () => {
+  setError("");
+  setLoading(true);
+
+  try {
+    const data = await demoLogin();
+
+    localStorage.setItem("token", data.token);
+    localStorage.setItem("user", JSON.stringify(data.user));
+
+    navigate("/");
+  } catch (err) {
+    setError(
+      err instanceof Error
+        ? err.message
+        : "Unable to access demo. Please try again."
     );
   } finally {
     setLoading(false);
@@ -150,6 +172,30 @@ const handleSubmit = async (
               {loading ? "Logging in..." : "Login"}
             </Button>
           </form>
+
+          {/* Demo Login */}
+          <div className="mt-6">
+            <div className="flex items-center gap-3 mb-5">
+              <div className="h-px flex-1 bg-[#B39AE8]" />
+              <span className="text-xs font-semibold text-[#8A78A8]">
+                OR
+              </span>
+              <div className="h-px flex-1 bg-[#B39AE8]" />
+            </div>
+
+            <button
+              type="button"
+              onClick={handleDemoLogin}
+              disabled={loading}
+              className="w-full rounded-lg border-2 border-[#7652B8] bg-[#FDF0FF] px-4 py-3 font-bold text-[#51358B] transition hover:bg-[#7652B8] hover:text-white disabled:opacity-50"
+            >
+              {loading ? "Loading demo..." : "✦ Explore Live Demo"}
+            </button>
+
+            <p className="mt-2 text-center text-xs text-[#8A78A8]">
+              Explore the application without creating an account.
+            </p>
+          </div>
 
           {/* Register */}
           <div className="mt-6 text-center text-sm text-[#5F5670]">
